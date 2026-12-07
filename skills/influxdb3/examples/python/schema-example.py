@@ -25,7 +25,7 @@ def main() -> None:
         database=os.environ["INFLUXDB_DATABASE"],
     )
 
-    # Write 60 points across two regions and three hosts.
+    # Write 360 points: one a minute for an hour, across two regions and three hosts.
     now = int(time.time())
     points = []
     for minute in range(60):
@@ -54,7 +54,7 @@ def main() -> None:
         GROUP BY region, bucket
         ORDER BY bucket DESC, region
     """
-    for row in client.query(sql):
+    for row in client.query(sql).to_pylist():
         print(row)
 
 

@@ -17,7 +17,8 @@ influxdb3 show tokens --format json --token "$INFLUXDB_ADMIN_TOKEN" | python3 -c
 import json, sys
 data = json.load(sys.stdin)
 for t in data:
-    perms = json.loads(t.get('permissions', '[]'))
+    raw = t.get('permissions', '[]')
+    perms = [raw] if raw == '*:*:*' else json.loads(raw)
     if any('*:*:*' in p for p in perms):
         print(f'admin-scoped: {t[\"name\"]} ← used by which app?')
 "

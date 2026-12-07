@@ -1,6 +1,6 @@
 """Hello-world WAL plugin for InfluxDB 3 Processing Engine.
 
-Trigger spec: table:sensors_demo (or all_tables for any table)
+Trigger spec: table:sensors_demo
 
 Logs the row count per table, then writes a derived `processed_summary` row
 summarizing each batch. Demonstrates:

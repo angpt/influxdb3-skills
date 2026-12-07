@@ -35,7 +35,7 @@ def main() -> None:
 
     print("==> Querying last 10 rows back")
     rows = client.query("SELECT * FROM sensor ORDER BY time DESC LIMIT 10")
-    for row in rows:
+    for row in rows.to_pylist():
         print(row)
 
     print("==> Done")

@@ -41,6 +41,8 @@ Since 3.10 you can opt out of authorization for these routes with `--disable-aut
 ```python
 import json
 for row in system_tokens_rows:
+    if row["permissions"] == "*:*:*":       # admin token: not JSON, grants everything
+        continue
     perms = json.loads(row["permissions"])   # now a list of short-form strings
     for perm in perms:
         # perm is e.g., "db:my_db:read,write"

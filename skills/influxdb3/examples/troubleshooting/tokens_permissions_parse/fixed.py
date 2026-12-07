@@ -2,7 +2,8 @@
 
 The column is a JSON-encoded string of short-form permission strings:
   '[\"db:my_db:read\", \"db:my_db:write\"]'
-Parse first, then iterate.
+Parse first, then iterate. Admin tokens hold the literal "*:*:*" instead,
+which isn't JSON, so check for it before parsing.
 
 Quirk reference: `quirks.md` entry 4.
 """
@@ -23,7 +24,7 @@ def main() -> None:
     r = requests.post(
         f"{host}/api/v3/query_sql",
         headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-        json={"db": "_internal", "q": "SELECT name, permissions FROM system.tokens LIMIT 10"},
+        json={"db": "_internal", "q": "SELECT name, permissions FROM system.tokens"},
         timeout=10,
     )
     r.raise_for_status()
@@ -31,8 +32,13 @@ def main() -> None:
 
     print("==> Tokens with db:gf_ha access (FIXED filter):")
     for row in rows:
+        raw = row["permissions"]
+        # Admin tokens store the literal "*:*:*", which isn't JSON; they can access every database.
+        if raw == "*:*:*":
+            print(f"   {row['name']!r} → {raw} (admin)")
+            continue
         # CORRECT: parse the JSON string first.
-        perms = json.loads(row["permissions"])  # now a list of short-form strings
+        perms = json.loads(raw)  # now a list of short-form strings
         for perm in perms:
             if perm.startswith("db:gf_ha:"):
                 print(f"   {row['name']!r} → {perm}")

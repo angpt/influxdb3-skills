@@ -33,10 +33,14 @@ If you see a string with backslash-escaped quotes, you need to JSON-parse before
 
 ```python
 import json
-perms = json.loads(row["permissions"])  # now a list
-for perm in perms:                       # iterate strings, not characters
-    if perm.startswith("db:my_db:"):
-        ...
+raw = row["permissions"]
+if raw == "*:*:*":                           # admin token: not JSON, grants everything
+    ...
+else:
+    perms = json.loads(raw)                  # now a list
+    for perm in perms:                       # iterate strings, not characters
+        if perm.startswith("db:my_db:"):
+            ...
 ```
 
 ## Run

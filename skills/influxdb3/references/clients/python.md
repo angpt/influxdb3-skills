@@ -82,7 +82,7 @@ result = client.query(
     query="SELECT * FROM sensor WHERE host = $host LIMIT 10",
     query_parameters={"host": user_supplied_host},  # never f-string user input
 )
-for row in result:
+for row in result.to_pylist():
     print(row)
 ```
 

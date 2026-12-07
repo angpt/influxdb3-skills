@@ -13,6 +13,7 @@
 # Language artifacts produced when running examples
 __pycache__/
 *.pyc
+.venv/
 node_modules/
 *.class
 target/

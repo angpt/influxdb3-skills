@@ -106,9 +106,11 @@ SCOPED_B=$(curl_admin -X POST "$INFLUXDB_HOST/api/v3/enterprise/configure/token"
 echo "  ok"
 
 echo "==> step 7: verify B works, delete A"
-curl -sS -X POST "$INFLUXDB_HOST/api/v3/write_lp?db=$TEST_DB&precision=second" \
+WRITE_B=$(curl -sS -X POST "$INFLUXDB_HOST/api/v3/write_lp?db=$TEST_DB&precision=second" \
   -H "Authorization: Bearer $SCOPED_B" \
-  --data-binary "lifecycle_test,host=h1 value=2.0 $((NOW+1))" -w "  write with B: HTTP %{http_code}\n" -o /dev/null
+  --data-binary "lifecycle_test,host=h1 value=2.0 $((NOW+1))" -w "%{http_code}" -o /dev/null)
+echo "  write with B: HTTP $WRITE_B"
+[[ "$WRITE_B" == 2?? ]] || { echo "  FAILED: token B can't write; keeping token A"; exit 1; }
 curl_admin -X DELETE "$INFLUXDB_HOST/api/v3/configure/token?token_name=$TOKEN_A" \
   -w "  delete A: HTTP %{http_code}\n" -o /dev/null
 TOKEN_A=""  # mark as already-deleted so the trap doesn't double-delete
